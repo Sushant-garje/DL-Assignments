@@ -1,0 +1,463 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Voice to Sign Language Animation</title>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            padding: 0;
+            background: linear-gradient(135deg, #0c0c0c 0%, #1a1a2e 35%, #16213e 100%);
+            color: #ffffff;
+            font-family: 'Segoe UI', 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+            overflow: hidden;
+            position: relative;
+        }
+
+        /* Animated background particles */
+        body::before {
+            content: '';
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: radial-gradient(circle at 20% 80%, rgba(120, 119, 198, 0.3) 0%, transparent 50%),
+                        radial-gradient(circle at 80% 20%, rgba(255, 119, 198, 0.3) 0%, transparent 50%),
+                        radial-gradient(circle at 40% 40%, rgba(120, 219, 255, 0.2) 0%, transparent 50%);
+            animation: backgroundShift 20s ease-in-out infinite;
+            z-index: -1;
+        }
+
+        @keyframes backgroundShift {
+            0%, 100% { transform: scale(1) rotate(0deg); }
+            50% { transform: scale(1.1) rotate(5deg); }
+        }
+
+        .controls {
+            position: fixed;
+            top: 20px;
+            left: 20px;
+            z-index: 100;
+            background: rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(20px);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            padding: 25px;
+            border-radius: 20px;
+            min-width: 380px;
+            max-height: 90vh;
+            overflow-y: auto;
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.3);
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        .controls:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 12px 40px rgba(0, 0, 0, 0.4);
+        }
+
+        .controls h3 {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            font-size: 24px;
+            font-weight: 700;
+            margin-bottom: 25px;
+            text-align: center;
+            letter-spacing: 0.5px;
+        }
+
+        .control-section {
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 16px;
+            padding: 20px;
+            margin-bottom: 20px;
+            transition: all 0.3s ease;
+        }
+
+        .control-section:hover {
+            background: rgba(255, 255, 255, 0.08);
+            border-color: rgba(255, 255, 255, 0.2);
+        }
+
+        .section-title {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            font-size: 16px;
+            font-weight: 600;
+            margin-bottom: 15px;
+            color: #e1e8ff;
+            text-transform: uppercase;
+            letter-spacing: 0.8px;
+        }
+
+        .section-title i {
+            font-size: 18px;
+            color: #667eea;
+        }
+
+        .input-group {
+            position: relative;
+            margin-bottom: 15px;
+        }
+
+        .text-input {
+            width: 100%;
+            padding: 14px 18px;
+            border: 2px solid rgba(255, 255, 255, 0.1);
+            border-radius: 12px;
+            background: rgba(255, 255, 255, 0.05);
+            color: #ffffff;
+            font-size: 15px;
+            transition: all 0.3s ease;
+            backdrop-filter: blur(10px);
+        }
+
+        .text-input:focus {
+            outline: none;
+            border-color: #667eea;
+            background: rgba(255, 255, 255, 0.1);
+            box-shadow: 0 0 20px rgba(102, 126, 234, 0.3);
+        }
+
+        .text-input::placeholder {
+            color: rgba(255, 255, 255, 0.5);
+        }
+
+        .btn-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 12px;
+            margin-bottom: 15px;
+        }
+
+        .btn-grid.single {
+            grid-template-columns: 1fr;
+        }
+
+        .btn-grid.four-col {
+            grid-template-columns: repeat(2, 1fr);
+            gap: 10px;
+        }
+
+        .btn {
+            position: relative;
+            padding: 12px 18px;
+            border: none;
+            border-radius: 12px;
+            color: #ffffff;
+            cursor: pointer;
+            font-size: 14px;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            backdrop-filter: blur(10px);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            overflow: hidden;
+        }
+
+        .btn::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.2), transparent);
+            transition: left 0.5s;
+        }
+
+        .btn:hover::before {
+            left: 100%;
+        }
+
+        .btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 25px rgba(0, 0, 0, 0.3);
+        }
+
+        .btn:active {
+            transform: translateY(0);
+        }
+
+        .btn:disabled {
+            background: rgba(255, 255, 255, 0.1) !important;
+            cursor: not-allowed;
+            transform: none !important;
+            box-shadow: none !important;
+            opacity: 0.5;
+        }
+
+        .btn:disabled::before {
+            display: none;
+        }
+
+        /* Button Variants */
+        .btn-record {
+            background: linear-gradient(135deg, #ff6b6b, #ee5a52);
+            border: 1px solid rgba(255, 107, 107, 0.3);
+        }
+
+        .btn-record:hover:not(:disabled) {
+            box-shadow: 0 8px 25px rgba(255, 107, 107, 0.4);
+        }
+
+        .btn-stop {
+            background: linear-gradient(135deg, #ffa726, #fb8c00);
+            border: 1px solid rgba(255, 167, 38, 0.3);
+        }
+
+        .btn-stop:hover:not(:disabled) {
+            box-shadow: 0 8px 25px rgba(255, 167, 38, 0.4);
+        }
+
+        .btn-process {
+            background: linear-gradient(135deg, #42a5f5, #1e88e5);
+            border: 1px solid rgba(66, 165, 245, 0.3);
+        }
+
+        .btn-process:hover:not(:disabled) {
+            box-shadow: 0 8px 25px rgba(66, 165, 245, 0.4);
+        }
+
+        .btn-play {
+            background: linear-gradient(135deg, #66bb6a, #43a047);
+            border: 1px solid rgba(102, 187, 106, 0.3);
+        }
+
+        .btn-play:hover:not(:disabled) {
+            box-shadow: 0 8px 25px rgba(102, 187, 106, 0.4);
+        }
+
+        .btn-pause {
+            background: linear-gradient(135deg, #ffa726, #f57c00);
+            border: 1px solid rgba(255, 167, 38, 0.3);
+        }
+
+        .btn-pause:hover:not(:disabled) {
+            box-shadow: 0 8px 25px rgba(255, 167, 38, 0.4);
+        }
+
+        .btn-reset {
+            background: linear-gradient(135deg, #78909c, #607d8b);
+            border: 1px solid rgba(120, 144, 156, 0.3);
+        }
+
+        .btn-reset:hover:not(:disabled) {
+            box-shadow: 0 8px 25px rgba(120, 144, 156, 0.4);
+        }
+
+        .btn-repeat {
+            background: linear-gradient(135deg, #ab47bc, #8e24aa);
+            border: 1px solid rgba(171, 71, 188, 0.3);
+        }
+
+        .btn-repeat:hover:not(:disabled) {
+            box-shadow: 0 8px 25px rgba(171, 71, 188, 0.4);
+        }
+
+        .info-panel {
+            background: rgba(0, 0, 0, 0.2);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 16px;
+            padding: 20px;
+            font-size: 13px;
+            line-height: 1.6;
+            backdrop-filter: blur(10px);
+            max-height: 250px;
+            overflow-y: auto;
+        }
+
+        .info-panel::-webkit-scrollbar {
+            width: 6px;
+        }
+
+        .info-panel::-webkit-scrollbar-track {
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 3px;
+        }
+
+        .info-panel::-webkit-scrollbar-thumb {
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            border-radius: 3px;
+        }
+
+        .status-indicator {
+            display: inline-block;
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            margin-right: 8px;
+            animation: pulse 2s infinite;
+        }
+
+        .status-loading { background: #ffa726; }
+        .status-success { background: #66bb6a; }
+        .status-error { background: #f44336; }
+        .status-recording { background: #ff6b6b; }
+
+        @keyframes pulse {
+            0% { opacity: 1; transform: scale(1); }
+            50% { opacity: 0.5; transform: scale(1.1); }
+            100% { opacity: 1; transform: scale(1); }
+        }
+
+        .progress-bar {
+            width: 100%;
+            height: 4px;
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 2px;
+            margin: 15px 0;
+            overflow: hidden;
+        }
+
+        .progress-fill {
+            height: 100%;
+            background: linear-gradient(90deg, #667eea, #764ba2);
+            width: 0%;
+            transition: width 0.3s ease;
+            border-radius: 2px;
+        }
+
+        /* Responsive Design */
+        @media (max-width: 768px) {
+            .controls {
+                left: 10px;
+                right: 10px;
+                min-width: unset;
+                max-width: calc(100vw - 20px);
+            }
+
+            .btn-grid.four-col {
+                grid-template-columns: 1fr 1fr;
+            }
+
+            .section-title {
+                font-size: 14px;
+            }
+        }
+
+        /* Custom scrollbar for the entire controls panel */
+        .controls::-webkit-scrollbar {
+            width: 8px;
+        }
+
+        .controls::-webkit-scrollbar-track {
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 4px;
+        }
+
+        .controls::-webkit-scrollbar-thumb {
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            border-radius: 4px;
+        }
+
+        /* Glassmorphism loading animation */
+        @keyframes shimmer {
+            0% { background-position: -200px 0; }
+            100% { background-position: calc(200px + 100%) 0; }
+        }
+
+        .loading-shimmer {
+            background: linear-gradient(90deg, 
+                rgba(255, 255, 255, 0.1) 0%, 
+                rgba(255, 255, 255, 0.3) 50%, 
+                rgba(255, 255, 255, 0.1) 100%);
+            background-size: 200px 100%;
+            animation: shimmer 1.5s infinite;
+        }
+    </style>
+</head>
+<body>
+    <div class="controls">
+        <h3><i class="fas fa-magic"></i> Voice to Sign Language</h3>
+        
+        <!-- Voice Input Section -->
+        <div class="control-section">
+            <div class="section-title">
+                <i class="fas fa-microphone"></i>
+                Voice Input
+            </div>
+            <div class="btn-grid">
+                <button id="startRecordBtn" class="btn btn-record" disabled>
+                    <i class="fas fa-microphone"></i>
+                    Start Recording
+                </button>
+                <button id="stopRecordBtn" class="btn btn-stop" disabled>
+                    <i class="fas fa-stop"></i>
+                    Stop Recording
+                </button>
+            </div>
+        </div>
+
+        <!-- Text Input Section -->
+        <div class="control-section">
+            <div class="section-title">
+                <i class="fas fa-keyboard"></i>
+                Text Input
+            </div>
+            <div class="input-group">
+                <input type="text" id="textInput" class="text-input" placeholder="Type your message here..." />
+            </div>
+            <div class="btn-grid single">
+                <button id="processTextBtn" class="btn btn-process" disabled>
+                    <i class="fas fa-paper-plane"></i>
+                    Process Text
+                </button>
+            </div>
+        </div>
+
+        <!-- Animation Controls Section -->
+        <div class="control-section">
+            <div class="section-title">
+                <i class="fas fa-play-circle"></i>
+                Animation Controls
+            </div>
+            <div class="btn-grid four-col">
+                <button id="playBtn" class="btn btn-play" disabled>
+                    <i class="fas fa-play"></i>
+                    Play
+                </button>
+                <button id="pauseBtn" class="btn btn-pause" disabled>
+                    <i class="fas fa-pause"></i>
+                    Pause
+                </button>
+                <button id="resetBtn" class="btn btn-reset" disabled>
+                    <i class="fas fa-undo"></i>
+                    Reset
+                </button>
+                <button id="repeatBtn" class="btn btn-repeat" disabled>
+                    <i class="fas fa-redo"></i>
+                    Repeat
+                </button>
+            </div>
+            <div class="progress-bar">
+                <div class="progress-fill" id="progressFill"></div>
+            </div>
+        </div>
+
+        <!-- Status Panel -->
+        <div class="info-panel" id="info">
+            <span class="status-indicator status-loading"></span>
+            <span>Initializing system...</span>
+        </div>
+    </div>
+
+    <script type="module" src="main.js"></script>
+</body>
+</html>
